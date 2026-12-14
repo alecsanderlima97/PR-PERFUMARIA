@@ -8,6 +8,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import ScentComposition from './components/ScentComposition';
 import './index.css';
 
 const WHATSAPP = '5515996966772';
@@ -321,6 +322,7 @@ function IntroExperience({ stage, onStart, onFinish }) {
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [introStage, setIntroStage] = useState('gate');
+  const reducedMotion = useReducedMotion();
   const mainMessage = 'Olá! Vim pelo site da PR Perfumaria e quero ajuda para encontrar um perfume que combine comigo.';
 
   useEffect(() => {
@@ -458,11 +460,15 @@ export default function App() {
           <p className="legal-note">Marcas e imagens pertencem aos seus respectivos titulares. A PR Perfumaria não declara estoque permanente; confirme a disponibilidade no atendimento.</p>
         </section>
 
+        <ScentComposition reducedMotion={reducedMotion}>
+          <WhatsAppCta message="Olá! Vim pelo site da PR Perfumaria e quero ajuda para encontrar um perfume com as notas que eu gosto.">Montar minha combinação</WhatsAppCta>
+        </ScentComposition>
+
         <section className="exhibition section" id="experiencia">
           <div className="exhibition__heading">
             <div className="section-heading exhibition__heading-copy">
               <div>
-                <p className="section-label">03 · Exposição em movimento</p>
+                <p className="section-label">04 · Exposição em movimento</p>
                 <h2>Perfume também se <em>assiste.</em></h2>
               </div>
               <p>Uma seleção de filmes em alta resolução para traduzir textura, luz e presença — sem transformar a experiência em uma loja comum.</p>
@@ -478,7 +484,7 @@ export default function App() {
         <section className="process" id="como-funciona">
           <div className="process__inner">
             <div className="process__intro">
-              <p className="section-label">04 · Como funciona</p>
+              <p className="section-label">05 · Como funciona</p>
               <h2>Da dúvida à indicação, <em>em uma conversa.</em></h2>
               <p>Sem cadastro, sem carrinho e sem páginas infinitas.</p>
             </div>
