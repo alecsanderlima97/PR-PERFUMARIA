@@ -7,6 +7,7 @@ import {
   X,
 } from 'lucide-react';
 import ScentComposition from './components/ScentComposition';
+import SprayParticles from './components/SprayParticles';
 import './index.css';
 
 const WHATSAPP = '5515996966772';
@@ -312,7 +313,7 @@ function RoomBackdrop() {
         <source src={film.source} type="video/mp4" />
       </video>
       <span className="room-backdrop__veil" />
-      <span className="room-backdrop__fog" />
+      <SprayParticles reducedMotion={reducedMotion} />
     </div>
   );
 }
@@ -574,7 +575,7 @@ export default function App() {
         </div>
         <div className="footer__bottom">
           <span>© 2026 PR Perfumaria</span>
-          <span>Experiência digital por <strong>Orquestra.cs</strong></span>
+          <span>Experiência digital por <a className="footer__signature" href="https://orquestracs.com" target="_blank" rel="noopener">Orquestra.cs</a></span>
         </div>
       </footer>
 
