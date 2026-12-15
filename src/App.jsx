@@ -5,7 +5,6 @@ import {
   Instagram,
   Menu,
   MessageCircle,
-  Sparkles,
   X,
 } from 'lucide-react';
 import ScentComposition from './components/ScentComposition';
@@ -84,7 +83,8 @@ const exhibitionFilms = [
   },
   {
     source: '/video/exhibition/dark-bottle.mp4',
-    start: 0.45,
+    // Começa depois da borrifada (0,9 s a 2,9 s), em que o spray sai para os dois lados.
+    start: 3.2,
     end: 9.2,
     tone: 'smoke',
     number: '04',
@@ -226,24 +226,45 @@ function ExhibitionFilm({ film, priority = false, className = '', showCaption = 
   );
 }
 
+// Fundo fixo do site: o filme do frasco escuro em loop, sem o trecho da borrifada.
 function RoomBackdrop() {
+  const film = exhibitionFilms[4];
+  const videoRef = useRef(null);
+  const reducedMotion = useReducedMotion();
   const [ready, setReady] = useState(false);
 
-  const showFinalScene = (event) => {
-    const video = event.currentTarget;
-    video.currentTime = Math.max(0, video.duration - 0.12);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || reducedMotion) return undefined;
+    const sync = () => {
+      if (document.hidden) video.pause();
+      else video.play().catch(() => {});
+    };
+    document.addEventListener('visibilitychange', sync);
+    return () => document.removeEventListener('visibilitychange', sync);
+  }, [reducedMotion]);
+
+  const restart = (video) => {
+    video.currentTime = film.start;
+    if (!reducedMotion) video.play().catch(() => {});
   };
 
   return (
     <div className={`room-backdrop ${ready ? 'room-backdrop--ready' : ''}`} aria-hidden="true">
       <video
+        ref={videoRef}
         muted
         playsInline
+        autoPlay={!reducedMotion}
         preload="auto"
-        onLoadedMetadata={showFinalScene}
+        onLoadedMetadata={(event) => { event.currentTarget.currentTime = reducedMotion ? film.start + 1 : film.start; }}
         onSeeked={() => setReady(true)}
+        onTimeUpdate={(event) => {
+          if (event.currentTarget.currentTime >= Math.min(film.end, event.currentTarget.duration - 0.04)) restart(event.currentTarget);
+        }}
+        onEnded={(event) => restart(event.currentTarget)}
       >
-        <source src="/video/pr-intro.mp4" type="video/mp4" />
+        <source src={film.source} type="video/mp4" />
       </video>
       <span className="room-backdrop__veil" />
     </div>
@@ -398,14 +419,6 @@ export default function App() {
               <span><Check size={15} /> Sugestões pelo seu perfil</span>
               <span><Check size={15} /> Disponibilidade sob consulta</span>
               <span><Check size={15} /> Atendimento pelo WhatsApp</span>
-            </div>
-          </div>
-
-          <div className="hero__showcase" aria-label="Filme em alta resolução de perfume">
-            <ExhibitionFilm film={exhibitionFilms[4]} priority showCaption={false} className="exhibition-film--hero" />
-            <div className="hero__note">
-              <Sparkles size={18} />
-              <span><small>Filme em alta resolução</small><strong>Uma experiência para sentir antes de escolher</strong></span>
             </div>
           </div>
         </section>
