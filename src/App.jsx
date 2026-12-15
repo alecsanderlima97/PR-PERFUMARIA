@@ -575,7 +575,7 @@ export default function App() {
         </div>
         <div className="footer__bottom">
           <span>© 2026 PR Perfumaria</span>
-          <span>Experiência digital por <a className="footer__signature" href="https://orquestracs.com" target="_blank" rel="noopener">Orquestra.cs</a></span>
+          <span>Experiência digital por <a className="footer__signature" href="https://portal.orquestracs.com" target="_blank" rel="noopener">Orquestra.cs</a></span>
         </div>
       </footer>
 
