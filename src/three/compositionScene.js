@@ -1,8 +1,7 @@
 // Cena 3D da seção "A composição": frasco da PR que abre e libera os ingredientes
-// conforme a rolagem. Todos os modelos são gerados por código (sem arquivos externos).
+// conforme a rolagem. Frasco gerado por código; ingredientes são fotos recortadas.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smooth = (v) => { const t = clamp01(v); return t * t * (3 - 2 * t); };
@@ -18,6 +17,47 @@ function random(seed) {
 }
 
 const GOLD = 0xc7a260;
+
+// Estúdio fotográfico para os reflexos: caixa escura com softboxes altos nas laterais
+// e um painel no teto. Gera os filetes de luz verticais típicos de foto de perfume.
+function studioEnvironment() {
+  const env = new THREE.Scene();
+  const room = new THREE.Mesh(new THREE.BoxGeometry(20, 20, 20), new THREE.MeshBasicMaterial({ color: 0x0b0806, side: THREE.BackSide }));
+  env.add(room);
+  const panel = (w, h, color, intensity, x, y, z, ry, rx = 0) => {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity), side: THREE.DoubleSide }));
+    mesh.position.set(x, y, z);
+    mesh.rotation.set(rx, ry, 0);
+    env.add(mesh);
+  };
+  panel(1.6, 12, 0xffffff, 5, -6, 0, 3, Math.PI / 2.6);
+  panel(1.2, 12, 0xffe2b5, 4, 6, 0, 2, -Math.PI / 2.6);
+  panel(8, 4, 0xffffff, 2.2, 0, 9, 0, 0, Math.PI / 2);
+  panel(3, 10, 0xc7a260, 1.4, 0, 0, -9, 0);
+  return env;
+}
+
+// Perfil de revolução (LatheGeometry) com chanfros suaves nas bordas.
+function lathe(points, segments = 64) {
+  return new THREE.LatheGeometry(points.map(([x, y]) => new THREE.Vector2(x, y)), segments);
+}
+
+function liquidTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 16;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, '#f2b45a');
+  g.addColorStop(0.04, '#d98a2c');
+  g.addColorStop(0.5, '#b0601a');
+  g.addColorStop(1, '#5e2a08');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 16, 256);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
 
 function labelTexture() {
   const canvas = document.createElement('canvas');
@@ -38,76 +78,17 @@ function labelTexture() {
   return texture;
 }
 
-function citrusTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 256;
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#f4a640';
-  ctx.beginPath(); ctx.arc(128, 128, 128, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#fbe7b5';
-  ctx.beginPath(); ctx.arc(128, 128, 112, 0, Math.PI * 2); ctx.fill();
-  for (let i = 0; i < 10; i += 1) {
-    const a0 = (i / 10) * Math.PI * 2 + 0.05;
-    const a1 = ((i + 1) / 10) * Math.PI * 2 - 0.05;
-    ctx.fillStyle = i % 2 ? '#f7a93b' : '#f39a2a';
-    ctx.beginPath();
-    ctx.moveTo(128 + Math.cos((a0 + a1) / 2) * 12, 128 + Math.sin((a0 + a1) / 2) * 12);
-    ctx.arc(128, 128, 104, a0, a1);
-    ctx.closePath();
-    ctx.fill();
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
-
-function starShape(points, outer, inner) {
-  const shape = new THREE.Shape();
-  for (let i = 0; i <= points * 2; i += 1) {
-    const r = i % 2 ? inner : outer;
-    const a = (i / (points * 2)) * Math.PI * 2;
-    const x = Math.cos(a) * r;
-    const y = Math.sin(a) * r;
-    if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
-  }
-  return shape;
-}
-
-// Famílias olfativas genéricas da perfumaria, representadas por um ingrediente típico.
-function buildFamilies() {
-  const citrusTop = new THREE.MeshStandardMaterial({ map: citrusTexture(), roughness: 0.45 });
-  const citrusSide = new THREE.MeshStandardMaterial({ color: 0xe98a1f, roughness: 0.5 });
-  const citrusGeo = new THREE.CylinderGeometry(0.3, 0.3, 0.07, 32);
-
-  const petalGeo = new THREE.SphereGeometry(0.22, 24, 16);
-  petalGeo.scale(1, 0.22, 0.78);
-  const petalMat = new THREE.MeshPhysicalMaterial({ color: 0xa82a42, roughness: 0.55, sheen: 1, sheenColor: new THREE.Color(0xff9aa8), sheenRoughness: 0.4 });
-
-  const vanillaGeo = new THREE.CapsuleGeometry(0.04, 0.95, 6, 12);
-  const vanillaMat = new THREE.MeshStandardMaterial({ color: 0x2e1a0e, roughness: 0.55 });
-
-  const aniseGeo = new THREE.ExtrudeGeometry(starShape(8, 0.22, 0.09), { depth: 0.05, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.02, bevelSegments: 2 });
-  aniseGeo.center();
-  const aniseMat = new THREE.MeshStandardMaterial({ color: 0x6a3519, roughness: 0.7 });
-  const pepperGeo = new THREE.SphereGeometry(0.065, 16, 12);
-  const pepperMat = new THREE.MeshStandardMaterial({ color: 0xc23a5c, roughness: 0.35 });
-
-  const cedarGeo = new RoundedBoxGeometry(0.55, 0.07, 0.16, 2, 0.02);
-  const cedarMat = new THREE.MeshStandardMaterial({ color: 0x9c6b3e, roughness: 0.85 });
-
-  const amberGeo = new THREE.IcosahedronGeometry(0.15, 0);
-  const amberMat = new THREE.MeshPhysicalMaterial({ color: 0xe8952a, roughness: 0.08, transmission: 0.55, thickness: 0.3, ior: 1.54, emissive: 0x3a1600, emissiveIntensity: 0.4 });
-
-  return [
-    { key: 'citricos', parts: [{ geo: citrusGeo, mat: [citrusSide, citrusTop, citrusTop], count: [4, 3] }] },
-    { key: 'florais', parts: [{ geo: petalGeo, mat: petalMat, count: [8, 5] }] },
-    { key: 'baunilha', parts: [{ geo: vanillaGeo, mat: vanillaMat, count: [4, 3] }] },
-    { key: 'especiarias', parts: [{ geo: aniseGeo, mat: aniseMat, count: [3, 2] }, { geo: pepperGeo, mat: pepperMat, count: [6, 4] }] },
-    { key: 'amadeirados', parts: [{ geo: cedarGeo, mat: cedarMat, count: [5, 3] }] },
-    { key: 'ambar', parts: [{ geo: amberGeo, mat: amberMat, count: [5, 3] }] },
-  ];
-}
+// Famílias olfativas genéricas da perfumaria, cada uma com a foto de um ingrediente típico.
+// Fotos geradas por IA e recortadas (origem em MIDIA.md). size = altura em unidades da cena;
+// aspect = largura / altura da imagem; count = [desktop, celular].
+const FAMILIES = [
+  { key: 'citricos', parts: [{ src: 'laranja', aspect: 509 / 512, size: 0.62, count: [3, 2] }] },
+  { key: 'florais', parts: [{ src: 'petala-rosa', aspect: 512 / 375, size: 0.42, count: [4, 3] }] },
+  { key: 'baunilha', parts: [{ src: 'baunilha', aspect: 512 / 247, size: 0.36, count: [2, 2] }] },
+  { key: 'especiarias', parts: [{ src: 'anis', aspect: 512 / 500, size: 0.5, count: [2, 1] }, { src: 'pimenta-rosa', aspect: 512 / 343, size: 0.3, count: [2, 1] }] },
+  { key: 'amadeirados', parts: [{ src: 'cedro', aspect: 512 / 342, size: 0.46, count: [2, 2] }] },
+  { key: 'ambar', parts: [{ src: 'ambar', aspect: 512 / 358, size: 0.4, count: [3, 2] }] },
+];
 
 // Centros dos grupos de ingredientes depois da "explosão".
 const CLUSTERS = {
@@ -138,18 +119,22 @@ export function createCompositionScene(canvas, { compact = false, reduced = fals
   glowCanvas.height = 256;
   const glowCtx = glowCanvas.getContext('2d');
   const gradient = glowCtx.createRadialGradient(128, 128, 0, 128, 128, 128);
-  gradient.addColorStop(0, 'rgba(214, 160, 82, 0.55)');
-  gradient.addColorStop(0.45, 'rgba(150, 96, 40, 0.18)');
-  gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  // Fundo opaco: o vidro só refrata objetos opacos, então o brilho precisa ser sólido.
+  glowCtx.fillStyle = '#030303';
+  glowCtx.fillRect(0, 0, 256, 256);
+  gradient.addColorStop(0, 'rgba(176, 124, 58, 1)');
+  gradient.addColorStop(0.3, 'rgba(92, 58, 24, 1)');
+  gradient.addColorStop(0.7, 'rgba(20, 12, 6, 1)');
+  gradient.addColorStop(1, 'rgba(3, 3, 3, 1)');
   glowCtx.fillStyle = gradient;
   glowCtx.fillRect(0, 0, 256, 256);
   const glowTexture = new THREE.CanvasTexture(glowCanvas);
   glowTexture.colorSpace = THREE.SRGBColorSpace;
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ map: glowTexture, transparent: true, depthWrite: false }));
-  glow.position.set(0, -0.2, -3);
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshBasicMaterial({ map: glowTexture, toneMapped: false }));
+  glow.position.set(0, -0.1, -4);
   scene.add(glow);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const envTexture = pmrem.fromScene(studioEnvironment(), 0.02).texture;
   scene.environment = envTexture;
 
   const camera = new THREE.PerspectiveCamera(compact ? 50 : 36, 1, 0.1, 50);
@@ -170,15 +155,24 @@ export function createCompositionScene(canvas, { compact = false, reduced = fals
 
   const glass = new THREE.Mesh(
     new RoundedBoxGeometry(1.6, 2.1, 0.95, 6, 0.18),
-    new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.04, transmission: 1, thickness: 0.7, ior: 1.5, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.3, attenuationColor: new THREE.Color(0xfff3dc), attenuationDistance: 2.5 }),
+    new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, transmission: 1, thickness: 1.4, ior: 1.52, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 2.2, attenuationColor: new THREE.Color(0xf6ead2), attenuationDistance: 3 }),
   );
   bottle.add(glass);
 
   const liquid = new THREE.Mesh(
-    new RoundedBoxGeometry(1.4, 1.4, 0.74, 4, 0.14),
-    new THREE.MeshPhysicalMaterial({ color: 0x8f3f0b, roughness: 0.1, clearcoat: 0.8, emissive: 0x5c2400, emissiveIntensity: 0.45, envMapIntensity: 1.1 }),
+    new RoundedBoxGeometry(1.36, 1.2, 0.68, 4, 0.12),
+    new THREE.MeshPhysicalMaterial({ map: liquidTexture(), roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.1, emissive: 0x6b2c06, emissiveIntensity: 0.35, envMapIntensity: 0.8 }),
   );
   bottle.add(liquid);
+
+  // Tubo do borrifador, do pescoço até o fundo grosso de vidro.
+  const tube = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.018, 0.018, 1.75, 12),
+    new THREE.MeshStandardMaterial({ color: 0xd9d2c4, roughness: 0.35 }),
+  );
+  tube.position.set(0.02, 0.17, -0.05);
+  tube.rotation.z = -0.02;
+  bottle.add(tube);
 
   const label = new THREE.Mesh(
     new THREE.PlaneGeometry(0.95, 0.95),
@@ -187,27 +181,47 @@ export function createCompositionScene(canvas, { compact = false, reduced = fals
   label.position.set(0, 0.1, 0.481);
   bottle.add(label);
 
-  const goldMat = new THREE.MeshStandardMaterial({ color: GOLD, metalness: 1, roughness: 0.22, envMapIntensity: 1.4 });
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.18, 40), goldMat);
-  neck.position.y = 1.13;
-  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.44, 0.29, 48), goldMat);
-  collar.position.y = 1.355;
-  bottle.add(neck, collar);
+  // Metal escovado: anisotropia estica o reflexo na vertical, como alumínio dourado.
+  const goldMat = new THREE.MeshPhysicalMaterial({ color: GOLD, metalness: 1, roughness: 0.28, anisotropy: 0.7, anisotropyRotation: Math.PI / 2, envMapIntensity: 1.6 });
+  const polishedGold = new THREE.MeshPhysicalMaterial({ color: 0xd9b673, metalness: 1, roughness: 0.12, envMapIntensity: 1.8 });
 
+  // Gargalo com anel e bomba do borrifador.
+  const neck = new THREE.Mesh(lathe([[0, 0], [0.24, 0], [0.25, 0.02], [0.25, 0.12], [0.2, 0.14], [0.2, 0.2], [0, 0.2]]), polishedGold);
+  neck.position.y = 1.04;
+  const collar = new THREE.Mesh(lathe([[0, 0], [0.4, 0], [0.43, 0.025], [0.43, 0.24], [0.41, 0.27], [0.2, 0.27], [0, 0.27]]), goldMat);
+  collar.position.y = 1.22;
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.16, 20), polishedGold);
+  stem.position.y = 1.57;
+  const actuator = new THREE.Mesh(lathe([[0, 0], [0.13, 0], [0.145, 0.02], [0.145, 0.13], [0.12, 0.155], [0, 0.155]], 40), polishedGold);
+  actuator.position.y = 1.62;
+  bottle.add(neck, collar, stem, actuator);
+
+  // Tampa com chanfros e frisos finos na base.
+  const capProfile = [[0, 0], [0.37, 0], [0.4, 0.02], [0.4, 0.05], [0.385, 0.06], [0.4, 0.07], [0.4, 0.62], [0.385, 0.66], [0.34, 0.68], [0, 0.68]];
   const cap = new THREE.Group();
-  const capBody = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.4, 0.6, 48), goldMat);
-  const capTop = new THREE.Mesh(new THREE.SphereGeometry(0.38, 40, 12, 0, Math.PI * 2, 0, Math.PI / 2), goldMat);
-  capTop.scale.y = 0.18;
-  capTop.position.y = 0.3;
-  cap.add(capBody, capTop);
+  const capBody = new THREE.Mesh(lathe(capProfile, 72), goldMat);
+  capBody.position.y = -0.3;
+  cap.add(capBody);
   cap.position.y = 1.8;
   bottle.add(cap);
 
   // Ingredientes
   const rnd = random(1907);
-  const families = buildFamilies();
+  const families = FAMILIES.map((f) => ({ ...f }));
+  const loader = new THREE.TextureLoader();
+  const textures = new Map();
+  const loadTexture = (name) => {
+    if (!textures.has(name)) {
+      const texture = loader.load(`/ingredientes/${name}.webp`, () => { if (!running) render(); });
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 4;
+      textures.set(name, texture);
+    }
+    return textures.get(name);
+  };
   const clusterSet = compact ? CLUSTERS.compact : CLUSTERS.wide;
-  const jitter = compact ? 0.26 : 0.46;
+  const jitter = compact ? 0.24 : 0.4;
+  const lift = compact ? 0.14 : 0.1;
   const items = [];
   families.forEach((family, fi) => {
     const center = new THREE.Vector3(...clusterSet[fi]);
@@ -215,8 +229,11 @@ export function createCompositionScene(canvas, { compact = false, reduced = fals
     family.parts.forEach((part) => {
       const count = part.count[compact ? 1 : 0];
       for (let i = 0; i < count; i += 1) {
-        const mesh = new THREE.Mesh(part.geo, part.mat);
-        const end = center.clone().add(new THREE.Vector3((rnd() - 0.5) * 2 * jitter, (rnd() - 0.5) * 2 * jitter * 0.8, (rnd() - 0.5) * jitter));
+        // Sprite: a foto fica sempre de frente para a câmera, como um objeto real flutuando.
+        const mesh = new THREE.Sprite(new THREE.SpriteMaterial({ map: loadTexture(part.src), transparent: true, alphaTest: 0.02, toneMapped: false, color: 0xeeeeee }));
+        const size = part.size * (0.78 + rnd() * 0.4) * (compact ? 0.72 : 1);
+        // Fotos ficam acima do rótulo da família, espalhadas mais na horizontal.
+        const end = center.clone().add(new THREE.Vector3((rnd() - 0.5) * 2 * jitter, lift + (rnd() - 0.5) * jitter * (compact ? 0.3 : 0.4), (rnd() - 0.5) * jitter));
         const startLocal = new THREE.Vector3((rnd() - 0.5) * 1.1, -0.85 + rnd() * 0.95, (rnd() - 0.5) * 0.5);
         mesh.visible = false;
         scene.add(mesh);
@@ -227,9 +244,11 @@ export function createCompositionScene(canvas, { compact = false, reduced = fals
           lift: 0.8 + rnd() * 0.8,
           delay: rnd(),
           phase: rnd() * Math.PI * 2,
-          rotStart: new THREE.Euler(rnd() * 6, rnd() * 6, rnd() * 6),
-          rotEnd: new THREE.Euler(rnd() * 6, rnd() * 6, rnd() * 6),
-          spin: 0.2 + rnd() * 0.5,
+          rotStart: { z: (rnd() - 0.5) * 8 },
+          rotEnd: { z: rnd() - 0.5 },
+          spin: (rnd() - 0.5) * 0.5,
+          width: size * part.aspect,
+          height: size,
         });
       }
     });
@@ -307,7 +326,7 @@ export function createCompositionScene(canvas, { compact = false, reduced = fals
 
     const level = 1 - burst * 0.42;
     liquid.scale.y = level;
-    liquid.position.y = -0.95 + 0.7 * level;
+    liquid.position.y = -0.74 + 0.6 * level;
 
     bottle.updateMatrixWorld(true);
     neckWorld.set(0, 1.6, 0).applyMatrix4(bottle.matrixWorld);
@@ -330,12 +349,9 @@ export function createCompositionScene(canvas, { compact = false, reduced = fals
       );
       if (!reduced) item.mesh.position.y += Math.sin(idle * 0.9 + item.phase) * 0.06 * k;
       const s = 0.12 + 0.88 * smooth(t / 0.4);
-      item.mesh.scale.setScalar(s);
-      item.mesh.rotation.set(
-        item.rotStart.x + (item.rotEnd.x - item.rotStart.x) * k + idle * item.spin * 0.3 * k,
-        item.rotStart.y + (item.rotEnd.y - item.rotStart.y) * k + idle * item.spin * 0.4 * k,
-        item.rotStart.z + (item.rotEnd.z - item.rotStart.z) * k,
-      );
+      item.mesh.scale.set(item.width * s, item.height * s, 1);
+      // Giro só no plano da foto: sai girando do frasco e desacelera ao pousar.
+      item.mesh.material.rotation = item.rotStart.z * (1 - k) + item.rotEnd.z * 0.25 + Math.sin(idle * 0.5 + item.phase) * item.spin * k;
     }
 
     for (let i = 0; i < mistCount; i += 1) {
@@ -353,7 +369,7 @@ export function createCompositionScene(canvas, { compact = false, reduced = fals
     families.forEach((family, fi) => {
       const el = labels[fi];
       if (!el) return;
-      projected.copy(family.center).add(tmp.set(0, compact ? -0.36 : -0.56, 0)).project(camera);
+      projected.copy(family.center).add(tmp.set(0, compact ? -0.16 : -0.36, 0)).project(camera);
       const x = (projected.x * 0.5 + 0.5) * width;
       const y = (-projected.y * 0.5 + 0.5) * height;
       el.style.transform = `translate(-50%, 0) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
