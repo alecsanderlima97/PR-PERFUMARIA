@@ -84,7 +84,8 @@ const exhibitionFilms = [
     source: '/video/exhibition/dark-bottle.mp4',
     // Começa depois da borrifada (0,9 s a 2,9 s), em que o spray sai para os dois lados.
     start: 3.2,
-    end: 9.2,
+    // Termina antes do logo grande da loja, que ficaria atrás do título no fundo.
+    end: 8.3,
     tone: 'smoke',
     number: '04',
     label: 'A assinatura',
