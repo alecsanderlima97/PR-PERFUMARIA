@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Check,
   ChevronRight,
   Instagram,
   Menu,
   MessageCircle,
-  Sparkles,
   X,
 } from 'lucide-react';
 import ScentComposition from './components/ScentComposition';
+import SprayParticles from './components/SprayParticles';
 import './index.css';
 
 const WHATSAPP = '5515996966772';
@@ -84,7 +83,8 @@ const exhibitionFilms = [
   },
   {
     source: '/video/exhibition/dark-bottle.mp4',
-    start: 0.45,
+    // Começa depois da borrifada (0,9 s a 2,9 s), em que o spray sai para os dois lados.
+    start: 3.2,
     end: 9.2,
     tone: 'smoke',
     number: '04',
@@ -131,6 +131,48 @@ function useReducedMotion() {
   }, []);
 
   return reducedMotion;
+}
+
+// Blocos das seções entram pelos lados conforme a rolagem, alternando esquerda e direita.
+// A classe só é aplicada via JS: sem JS ou com movimento reduzido, tudo aparece normalmente.
+const REVEAL_TARGETS = [
+  '#curadoria .section-label', '#curadoria h2', '#curadoria .statement__media',
+  '#destaques .section-heading > *', '#destaques .product-card',
+  '#experiencia .exhibition__heading-copy > *', '#experiencia .exhibition__grid > *',
+  '#como-funciona .process__intro', '#como-funciona li',
+  '#contato .contact__copy', '#contato .contact__products',
+].join(', ');
+
+function useScrollReveal(enabled) {
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const elements = [...document.querySelectorAll(REVEAL_TARGETS)];
+    elements.forEach((el, index) => {
+      el.classList.add('reveal', index % 2 ? 'reveal--right' : 'reveal--left');
+    });
+    // Checagem por rolagem (com requestAnimationFrame): também revela blocos que ficaram
+    // para trás numa rolagem rápida, o que o IntersectionObserver pode perder.
+    let pending = elements;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const limit = window.innerHeight * 0.88;
+      pending = pending.filter((el) => {
+        if (el.getBoundingClientRect().top > limit) return true;
+        el.classList.add('reveal--visible');
+        return false;
+      });
+      if (!pending.length) window.removeEventListener('scroll', onScroll);
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(check); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    check();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+      elements.forEach((el) => el.classList.remove('reveal', 'reveal--left', 'reveal--right', 'reveal--visible'));
+    };
+  }, [enabled]);
 }
 
 function ExhibitionFilm({ film, priority = false, className = '', showCaption = true }) {
@@ -226,26 +268,52 @@ function ExhibitionFilm({ film, priority = false, className = '', showCaption = 
   );
 }
 
+// Fundo fixo do site: o filme do frasco escuro em loop, sem o trecho da borrifada.
 function RoomBackdrop() {
+  const film = exhibitionFilms[4];
+  const videoRef = useRef(null);
+  const reducedMotion = useReducedMotion();
   const [ready, setReady] = useState(false);
 
-  const showFinalScene = (event) => {
-    const video = event.currentTarget;
-    video.currentTime = Math.max(0, video.duration - 0.12);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || reducedMotion) return undefined;
+    const sync = () => {
+      if (document.hidden) video.pause();
+      else video.play().catch(() => {});
+    };
+    document.addEventListener('visibilitychange', sync);
+    return () => document.removeEventListener('visibilitychange', sync);
+  }, [reducedMotion]);
+
+  const restart = (video) => {
+    video.currentTime = film.start;
+    if (!reducedMotion) video.play().catch(() => {});
   };
 
   return (
     <div className={`room-backdrop ${ready ? 'room-backdrop--ready' : ''}`} aria-hidden="true">
       <video
+        ref={videoRef}
         muted
         playsInline
+        autoPlay={!reducedMotion}
         preload="auto"
-        onLoadedMetadata={showFinalScene}
+        onLoadedMetadata={(event) => {
+          event.currentTarget.playbackRate = 0.6;
+          event.currentTarget.currentTime = reducedMotion ? film.start + 1 : film.start;
+        }}
+        onPlay={(event) => { event.currentTarget.playbackRate = 0.6; }}
         onSeeked={() => setReady(true)}
+        onTimeUpdate={(event) => {
+          if (event.currentTarget.currentTime >= Math.min(film.end, event.currentTarget.duration - 0.04)) restart(event.currentTarget);
+        }}
+        onEnded={(event) => restart(event.currentTarget)}
       >
-        <source src="/video/pr-intro.mp4" type="video/mp4" />
+        <source src={film.source} type="video/mp4" />
       </video>
       <span className="room-backdrop__veil" />
+      <SprayParticles reducedMotion={reducedMotion} />
     </div>
   );
 }
@@ -323,6 +391,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [introStage, setIntroStage] = useState('gate');
   const reducedMotion = useReducedMotion();
+  useScrollReveal(introStage === 'site' && !reducedMotion);
   const mainMessage = 'Olá! Vim pelo site da PR Perfumaria e quero ajuda para encontrar um perfume que combine comigo.';
 
   useEffect(() => {
@@ -382,30 +451,14 @@ export default function App() {
             <span className="fog__veil fog__veil--three" />
           </div>
           <div className="hero__copy">
-            <p className="eyebrow"><span /> Curadoria de perfumes · Atendimento pessoal</p>
             <h1>
-              Um perfume não é só uma fragrância.
-              <em> É como você escolhe ser lembrado.</em>
+              Um perfume é como você
+              <em> escolhe ser lembrado.</em>
             </h1>
-            <p className="hero__lead">
-              Conte seu estilo, a ocasião e o que você gosta. A PR ajuda a encontrar opções que façam sentido para você — direto pelo WhatsApp.
-            </p>
+            <p className="hero__lead">Conte seu estilo e a PR indica o perfume certo, pelo WhatsApp.</p>
             <div className="hero__actions">
               <WhatsAppCta message={mainMessage}>Quero uma indicação</WhatsAppCta>
-              <a className="quiet-link" href="#destaques">Ver perfumes em destaque</a>
-            </div>
-            <div className="assurances">
-              <span><Check size={15} /> Sugestões pelo seu perfil</span>
-              <span><Check size={15} /> Disponibilidade sob consulta</span>
-              <span><Check size={15} /> Atendimento pelo WhatsApp</span>
-            </div>
-          </div>
-
-          <div className="hero__showcase" aria-label="Filme em alta resolução de perfume">
-            <ExhibitionFilm film={exhibitionFilms[4]} priority showCaption={false} className="exhibition-film--hero" />
-            <div className="hero__note">
-              <Sparkles size={18} />
-              <span><small>Filme em alta resolução</small><strong>Uma experiência para sentir antes de escolher</strong></span>
+              <a className="quiet-link" href="#destaques">Ver destaques</a>
             </div>
           </div>
         </section>
@@ -522,7 +575,7 @@ export default function App() {
         </div>
         <div className="footer__bottom">
           <span>© 2026 PR Perfumaria</span>
-          <span>Experiência digital por <strong>Orquestra.cs</strong></span>
+          <span>Experiência digital por <a className="footer__signature" href="https://portal.orquestracs.com" target="_blank" rel="noopener">Orquestra.cs</a></span>
         </div>
       </footer>
 
