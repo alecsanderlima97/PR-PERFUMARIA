@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Check,
   ChevronRight,
   Instagram,
   Menu,
@@ -403,22 +402,14 @@ export default function App() {
             <span className="fog__veil fog__veil--three" />
           </div>
           <div className="hero__copy">
-            <p className="eyebrow"><span /> Curadoria de perfumes · Atendimento pessoal</p>
             <h1>
-              Um perfume não é só uma fragrância.
-              <em> É como você escolhe ser lembrado.</em>
+              Um perfume é como você
+              <em> escolhe ser lembrado.</em>
             </h1>
-            <p className="hero__lead">
-              Conte seu estilo, a ocasião e o que você gosta. A PR ajuda a encontrar opções que façam sentido para você — direto pelo WhatsApp.
-            </p>
+            <p className="hero__lead">Conte seu estilo e a PR indica o perfume certo, pelo WhatsApp.</p>
             <div className="hero__actions">
               <WhatsAppCta message={mainMessage}>Quero uma indicação</WhatsAppCta>
-              <a className="quiet-link" href="#destaques">Ver perfumes em destaque</a>
-            </div>
-            <div className="assurances">
-              <span><Check size={15} /> Sugestões pelo seu perfil</span>
-              <span><Check size={15} /> Disponibilidade sob consulta</span>
-              <span><Check size={15} /> Atendimento pelo WhatsApp</span>
+              <a className="quiet-link" href="#destaques">Ver destaques</a>
             </div>
           </div>
         </section>
