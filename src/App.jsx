@@ -298,7 +298,11 @@ function RoomBackdrop() {
         playsInline
         autoPlay={!reducedMotion}
         preload="auto"
-        onLoadedMetadata={(event) => { event.currentTarget.currentTime = reducedMotion ? film.start + 1 : film.start; }}
+        onLoadedMetadata={(event) => {
+          event.currentTarget.playbackRate = 0.6;
+          event.currentTarget.currentTime = reducedMotion ? film.start + 1 : film.start;
+        }}
+        onPlay={(event) => { event.currentTarget.playbackRate = 0.6; }}
         onSeeked={() => setReady(true)}
         onTimeUpdate={(event) => {
           if (event.currentTarget.currentTime >= Math.min(film.end, event.currentTarget.duration - 0.04)) restart(event.currentTarget);
@@ -308,6 +312,7 @@ function RoomBackdrop() {
         <source src={film.source} type="video/mp4" />
       </video>
       <span className="room-backdrop__veil" />
+      <span className="room-backdrop__fog" />
     </div>
   );
 }

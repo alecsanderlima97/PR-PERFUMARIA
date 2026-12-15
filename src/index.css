@@ -35,6 +35,14 @@ h1, h2, h3 { font-family: 'Cormorant Garamond', serif; font-weight: 500; }
 @media (orientation: portrait) {
   .room-backdrop video { height: 58svh; object-fit: cover; object-position: center; filter: brightness(1.05) saturate(.95); -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
 }
+/* Neblina leve: dois gradientes desfocados que derivam devagar (só transform/opacity, sem custo de layout). */
+.room-backdrop__fog { position: absolute; inset: 0; overflow: hidden; }
+.room-backdrop__fog::before, .room-backdrop__fog::after { content: ''; position: absolute; inset: -30%; will-change: transform; }
+.room-backdrop__fog::before { background: radial-gradient(ellipse 45% 30% at 30% 60%, rgba(214,196,168,.09), transparent 70%), radial-gradient(ellipse 35% 25% at 75% 30%, rgba(190,170,140,.07), transparent 70%); animation: fog-drift-a 48s ease-in-out infinite alternate; }
+.room-backdrop__fog::after { background: radial-gradient(ellipse 40% 28% at 60% 80%, rgba(220,205,180,.08), transparent 70%), radial-gradient(ellipse 30% 22% at 20% 20%, rgba(180,160,130,.06), transparent 70%); animation: fog-drift-b 64s ease-in-out infinite alternate; }
+@keyframes fog-drift-a { from { transform: translate3d(-6%, 2%, 0) scale(1); opacity: .7; } to { transform: translate3d(8%, -4%, 0) scale(1.12); opacity: 1; } }
+@keyframes fog-drift-b { from { transform: translate3d(6%, -2%, 0) scale(1.08); opacity: 1; } to { transform: translate3d(-8%, 4%, 0) scale(1); opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .room-backdrop__fog::before, .room-backdrop__fog::after { animation: none; } }
 @media (max-width: 759px) { .room-backdrop__veil { background: linear-gradient(180deg, rgba(3,3,3,.2), rgba(3,3,3,.35) 40%, rgba(3,3,3,.7)); } }
 .page main, .page .footer { position: relative; z-index: 1; }
 
