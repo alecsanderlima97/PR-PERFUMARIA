@@ -132,6 +132,48 @@ function useReducedMotion() {
   return reducedMotion;
 }
 
+// Blocos das seções entram pelos lados conforme a rolagem, alternando esquerda e direita.
+// A classe só é aplicada via JS: sem JS ou com movimento reduzido, tudo aparece normalmente.
+const REVEAL_TARGETS = [
+  '#curadoria .section-label', '#curadoria h2', '#curadoria .statement__media',
+  '#destaques .section-heading > *', '#destaques .product-card',
+  '#experiencia .exhibition__heading-copy > *', '#experiencia .exhibition__grid > *',
+  '#como-funciona .process__intro', '#como-funciona li',
+  '#contato .contact__copy', '#contato .contact__products',
+].join(', ');
+
+function useScrollReveal(enabled) {
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const elements = [...document.querySelectorAll(REVEAL_TARGETS)];
+    elements.forEach((el, index) => {
+      el.classList.add('reveal', index % 2 ? 'reveal--right' : 'reveal--left');
+    });
+    // Checagem por rolagem (com requestAnimationFrame): também revela blocos que ficaram
+    // para trás numa rolagem rápida, o que o IntersectionObserver pode perder.
+    let pending = elements;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const limit = window.innerHeight * 0.88;
+      pending = pending.filter((el) => {
+        if (el.getBoundingClientRect().top > limit) return true;
+        el.classList.add('reveal--visible');
+        return false;
+      });
+      if (!pending.length) window.removeEventListener('scroll', onScroll);
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(check); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    check();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+      elements.forEach((el) => el.classList.remove('reveal', 'reveal--left', 'reveal--right', 'reveal--visible'));
+    };
+  }, [enabled]);
+}
+
 function ExhibitionFilm({ film, priority = false, className = '', showCaption = true }) {
   const frameRef = useRef(null);
   const videoRef = useRef(null);
@@ -343,6 +385,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [introStage, setIntroStage] = useState('gate');
   const reducedMotion = useReducedMotion();
+  useScrollReveal(introStage === 'site' && !reducedMotion);
   const mainMessage = 'Olá! Vim pelo site da PR Perfumaria e quero ajuda para encontrar um perfume que combine comigo.';
 
   useEffect(() => {

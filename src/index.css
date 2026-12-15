@@ -436,3 +436,11 @@ h1 em, h2 em { display: block; color: var(--gold-light); font-weight: 500; }
   .composition__labels strong { font-size: .58rem; }
   .composition__caption p { font-size: .8rem; }
 }
+
+/* Entrada dos blocos pelos lados durante a rolagem (aplicada via JS em useScrollReveal). */
+.reveal { opacity: 0; transition: opacity .9s ease, translate 1s cubic-bezier(.2,.75,.25,1); }
+.reveal--left { translate: -64px 0; }
+.reveal--right { translate: 64px 0; }
+.reveal.reveal--visible { opacity: 1; translate: 0 0; }
+@media (max-width: 759px) { .reveal--left { translate: -36px 0; } .reveal--right { translate: 36px 0; } }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; translate: none; transition: none; } }
