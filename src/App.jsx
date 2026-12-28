@@ -9,7 +9,9 @@ import FeaturedRail from './components/FeaturedRail';
 import FilmJourney from './components/FilmJourney';
 import ScentComposition from './components/ScentComposition';
 import ScentQuiz from './components/ScentQuiz';
+import ScrollTitle from './components/ScrollTitle';
 import SprayParticles from './components/SprayParticles';
+import { useDaylight } from './hooks/useDaylight';
 import './index.css';
 
 const WHATSAPP = '5515996966772';
@@ -394,7 +396,9 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [introStage, setIntroStage] = useState('gate');
   const reducedMotion = useReducedMotion();
+  const processRef = useRef(null);
   useScrollReveal(introStage === 'site' && !reducedMotion);
+  useDaylight(processRef, introStage === 'site' && !reducedMotion);
   const mainMessage = 'Olá! Vim pelo site da PR Perfumaria e quero ajuda para encontrar um perfume que combine comigo.';
 
   useEffect(() => {
@@ -455,10 +459,10 @@ export default function App() {
             <span className="fog__veil fog__veil--three" />
           </div>
           <div className="hero__copy">
-            <h1>
+            <ScrollTitle as="h1" timed>
               Um perfume é como você
               <em> escolhe ser lembrado.</em>
-            </h1>
+            </ScrollTitle>
             <p className="hero__lead">Conte seu estilo e a PR indica o perfume certo, pelo WhatsApp.</p>
             <div className="hero__actions">
               <WhatsAppCta message={mainMessage}>Quero uma indicação</WhatsAppCta>
@@ -470,7 +474,7 @@ export default function App() {
         <section className="statement section" id="curadoria">
           <p className="section-label">01 · Uma nova forma de escolher</p>
           <div className="statement__grid">
-            <h2>O catálogo pode ser enorme. <em>Sua escolha não precisa ser.</em></h2>
+            <ScrollTitle>O catálogo pode ser enorme. <em>Sua escolha não precisa ser.</em></ScrollTitle>
             <div className="statement__media">
               <ExhibitionFilm film={exhibitionFilms[2]} showCaption={false} className="exhibition-film--ambient" />
               <div className="statement__copy">
@@ -494,11 +498,11 @@ export default function App() {
 
         <ScentQuiz messageLink={messageLink} />
 
-        <section className="process" id="como-funciona">
+        <section ref={processRef} className="process" id="como-funciona">
           <div className="process__inner">
             <div className="process__intro">
               <p className="section-label">06 · Como funciona</p>
-              <h2>Da dúvida à indicação, <em>em uma conversa.</em></h2>
+              <ScrollTitle>Da dúvida à indicação, <em>em uma conversa.</em></ScrollTitle>
               <p>Sem cadastro, sem carrinho e sem páginas infinitas.</p>
             </div>
             <ol>
@@ -517,7 +521,7 @@ export default function App() {
           </div>
           <div className="contact__copy">
             <p className="eyebrow"><span /> Sua fragrância pode começar aqui</p>
-            <h2>Não sabe o nome do perfume? <em>Não tem problema.</em></h2>
+            <ScrollTitle>Não sabe o nome do perfume? <em>Não tem problema.</em></ScrollTitle>
             <p>Diga como quer se sentir — leve, elegante, marcante ou inesquecível — e deixe a PR ajudar na escolha.</p>
             <WhatsAppCta message={mainMessage} light>Conversar com a PR agora</WhatsAppCta>
           </div>

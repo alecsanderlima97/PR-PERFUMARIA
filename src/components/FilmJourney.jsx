@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useStageProgress } from '../hooks/useStageProgress';
+import ScrollTitle from './ScrollTitle';
 
 const FILM_END = 5.85;
 // A névoa cobre a tela inteira neste trecho: é onde o recuo da câmera (telas em pé) não aparece.
@@ -105,7 +106,7 @@ export default function FilmJourney({ reducedMotion, fallback }) {
   const heading = (
     <div>
       <p className="section-label">04 · Exposição em movimento</p>
-      <h2 id="experiencia-titulo"><span>Perfume também</span> se <em>assiste.</em></h2>
+      <ScrollTitle id="experiencia-titulo"><span>Perfume também</span> se <em>assiste.</em></ScrollTitle>
     </div>
   );
 

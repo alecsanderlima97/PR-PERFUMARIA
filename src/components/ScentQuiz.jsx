@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, MessageCircle } from 'lucide-react';
+import ScrollTitle from './ScrollTitle';
 
 const MAX_NOTES = 2;
 
@@ -110,7 +111,7 @@ export default function ScentQuiz({ messageLink }) {
       <div className="quiz__inner">
         <div className="quiz__intro">
           <p className="section-label">05 · Descubra o seu</p>
-          <h2 id="descubra-titulo">Monte o rótulo <em>do seu perfume.</em></h2>
+          <ScrollTitle id="descubra-titulo">Monte o rótulo <em>do seu perfume.</em></ScrollTitle>
         </div>
 
         <div ref={labelRef} className={`scent-label ${done ? 'scent-label--done' : ''}`} data-presence={answers.presence || undefined}>

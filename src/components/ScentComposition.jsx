@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import ScrollTitle from './ScrollTitle';
 
 // Famílias olfativas genéricas (não são as notas de um perfume específico).
 const families = [
@@ -41,7 +42,11 @@ export default function ScentComposition({ reducedMotion, children }) {
       const distance = rect.height - window.innerHeight;
       return distance > 0 ? -rect.top / distance : 1;
     };
-    const onScroll = () => scene?.setProgress(progress());
+    const onScroll = () => {
+      const value = progress();
+      canvas.style.setProperty('--leaving', Math.min(Math.max((value - 0.9) / 0.1, 0), 1).toFixed(3));
+      scene?.setProgress(value);
+    };
     const onResize = () => { scene?.resize(); onScroll(); };
 
     const load = () => {
@@ -94,7 +99,7 @@ export default function ScentComposition({ reducedMotion, children }) {
         {!fallback && <canvas ref={canvasRef} className="composition__canvas" aria-hidden="true" />}
         <div className="composition__heading">
           <p className="section-label">03 · A composição</p>
-          <h2 id="composicao-titulo">Todo perfume guarda <em>uma história.</em></h2>
+          <ScrollTitle id="composicao-titulo">Todo perfume guarda <em>uma história.</em></ScrollTitle>
         </div>
         {animated && <p ref={hintRef} className="composition__hint" aria-hidden="true">Role para abrir o frasco</p>}
         <ul className="composition__labels" aria-label="Famílias olfativas">

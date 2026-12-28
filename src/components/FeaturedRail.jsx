@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useStageProgress } from '../hooks/useStageProgress';
+import ScrollTitle from './ScrollTitle';
 
 // Pequena pausa no começo e no fim, para o trilho não sair andando assim que a página para.
 const HOLD = 0.05;
@@ -9,12 +10,13 @@ const HOLD = 0.05;
 // Destaques em trilho horizontal: a página para e os perfumes passam de lado com a rolagem.
 // Em telas muito baixas ou com movimento reduzido, volta a ser a grade comum.
 export default function FeaturedRail({ perfumes, messageLink, reducedMotion }) {
-  const tallEnough = useMediaQuery('(min-height: 600px)');
+  const tallEnough = useMediaQuery('(min-height: 440px)');
   const pinned = tallEnough && !reducedMotion;
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
   const trackRef = useRef(null);
   const barRef = useRef(null);
+  const toneRef = useRef(null);
   const travelRef = useRef(0);
 
   useEffect(() => {
@@ -46,10 +48,12 @@ export default function FeaturedRail({ perfumes, messageLink, reducedMotion }) {
     track.style.transform = `translate3d(${-shift}px, 0, 0)`;
     barRef.current.style.transform = `scaleX(${moved})`;
     // O frasco anda um pouco mais devagar que o cartão: dá profundidade sem distorcer nada.
-    track.querySelectorAll('.product-card').forEach((card) => {
+    track.querySelectorAll('.product-card').forEach((card, index) => {
       const center = card.offsetLeft + card.offsetWidth / 2 - shift;
       const offset = Math.min(Math.max((center - viewport / 2) / viewport, -1), 1);
       card.querySelector('.product-card__visual img').style.translate = `${offset * -11}% 0`;
+      // O fundo assume o tom do perfume que está no centro da tela.
+      toneRef.current.children[index].style.opacity = Math.max(1 - Math.abs(offset) * 1.5, 0).toFixed(3);
     });
   }, []);
 
@@ -80,11 +84,16 @@ export default function FeaturedRail({ perfumes, messageLink, reducedMotion }) {
       onFocus={revealFocused}
     >
       <div className="featured__stage" ref={stageRef}>
+        {pinned && (
+          <div className="featured__tone" ref={toneRef} aria-hidden="true">
+            {perfumes.map((perfume) => <span key={perfume.name} />)}
+          </div>
+        )}
         <div className="featured__track" ref={trackRef}>
           <div className="section-heading">
             <div>
               <p className="section-label">02 · Perfumes em destaque</p>
-              <h2 id="destaques-titulo">Fragrâncias reais.<br /><em>Atendimento próximo.</em></h2>
+              <ScrollTitle id="destaques-titulo">Fragrâncias reais.<br /><em>Atendimento próximo.</em></ScrollTitle>
             </div>
             {!pinned && <p>{catalogText}</p>}
           </div>
