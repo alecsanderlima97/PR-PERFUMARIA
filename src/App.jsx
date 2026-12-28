@@ -5,6 +5,7 @@ import {
   MessageCircle,
   X,
 } from 'lucide-react';
+import AmbientMusic from './components/AmbientMusic';
 import FeaturedRail from './components/FeaturedRail';
 import FilmJourney from './components/FilmJourney';
 import ScentComposition from './components/ScentComposition';
@@ -435,6 +436,7 @@ export default function App() {
             <a href="#como-funciona" onClick={() => setMenuOpen(false)}>Como funciona</a>
             <a href="#contato" onClick={() => setMenuOpen(false)}>Contato</a>
           </nav>
+          <AmbientMusic active={introStage === 'site'} />
           <a className="header__contact" href={messageLink(mainMessage)} target="_blank" rel="noreferrer">
             <MessageCircle size={16} /> Falar com a PR
           </a>
