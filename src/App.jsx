@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ChevronRight,
   Instagram,
   Menu,
   MessageCircle,
   X,
 } from 'lucide-react';
+import FeaturedRail from './components/FeaturedRail';
+import FilmJourney from './components/FilmJourney';
 import ScentComposition from './components/ScentComposition';
+import ScentQuiz from './components/ScentQuiz';
+import ScrollTitle from './components/ScrollTitle';
 import SprayParticles from './components/SprayParticles';
+import { useDaylight } from './hooks/useDaylight';
 import './index.css';
 
 const WHATSAPP = '5515996966772';
@@ -45,9 +49,11 @@ const perfumes = [
 
 const exhibitionFilms = [
   {
-    source: '/video/exhibition/atomizer-gold.mp4',
-    start: 0.35,
-    end: 7.25,
+    // Versão sem rolagem (movimento reduzido ou tela muito baixa) do filme usado em FilmJourney.
+    source: '/video/exhibition/entrada-loja-1600.mp4',
+    start: 0,
+    end: 5.9,
+    still: 5.7,
     tone: 'amber',
     label: 'Filme de abertura',
     title: 'O detalhe antes da fragrância.',
@@ -137,8 +143,7 @@ function useReducedMotion() {
 // A classe só é aplicada via JS: sem JS ou com movimento reduzido, tudo aparece normalmente.
 const REVEAL_TARGETS = [
   '#curadoria .section-label', '#curadoria h2', '#curadoria .statement__media',
-  '#destaques .section-heading > *', '#destaques .product-card',
-  '#experiencia .exhibition__heading-copy > *', '#experiencia .exhibition__grid > *',
+  '#descubra .quiz__intro',
   '#como-funciona .process__intro', '#como-funciona li',
   '#contato .contact__copy', '#contato .contact__products',
 ].join(', ');
@@ -236,7 +241,7 @@ function ExhibitionFilm({ film, priority = false, className = '', showCaption = 
           playsInline
           preload={priority ? 'auto' : 'metadata'}
           onLoadedMetadata={(event) => {
-            event.currentTarget.currentTime = Math.min(film.start, Math.max(event.currentTarget.duration - 0.08, 0));
+            event.currentTarget.currentTime = Math.min(reducedMotion ? film.still ?? film.start : film.start, Math.max(event.currentTarget.duration - 0.08, 0));
             if (film.sound) event.currentTarget.volume = 0.62;
           }}
           onTimeUpdate={(event) => {
@@ -391,7 +396,9 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [introStage, setIntroStage] = useState('gate');
   const reducedMotion = useReducedMotion();
+  const processRef = useRef(null);
   useScrollReveal(introStage === 'site' && !reducedMotion);
+  useDaylight(processRef, introStage === 'site' && !reducedMotion);
   const mainMessage = 'Olá! Vim pelo site da PR Perfumaria e quero ajuda para encontrar um perfume que combine comigo.';
 
   useEffect(() => {
@@ -424,6 +431,7 @@ export default function App() {
             <a href="#curadoria" onClick={() => setMenuOpen(false)}>A curadoria</a>
             <a href="#destaques" onClick={() => setMenuOpen(false)}>Destaques</a>
             <a href="#experiencia" onClick={() => setMenuOpen(false)}>Experiência</a>
+            <a href="#descubra" onClick={() => setMenuOpen(false)}>Descubra o seu</a>
             <a href="#como-funciona" onClick={() => setMenuOpen(false)}>Como funciona</a>
             <a href="#contato" onClick={() => setMenuOpen(false)}>Contato</a>
           </nav>
@@ -451,10 +459,10 @@ export default function App() {
             <span className="fog__veil fog__veil--three" />
           </div>
           <div className="hero__copy">
-            <h1>
+            <ScrollTitle as="h1" timed>
               Um perfume é como você
               <em> escolhe ser lembrado.</em>
-            </h1>
+            </ScrollTitle>
             <p className="hero__lead">Conte seu estilo e a PR indica o perfume certo, pelo WhatsApp.</p>
             <div className="hero__actions">
               <WhatsAppCta message={mainMessage}>Quero uma indicação</WhatsAppCta>
@@ -466,7 +474,7 @@ export default function App() {
         <section className="statement section" id="curadoria">
           <p className="section-label">01 · Uma nova forma de escolher</p>
           <div className="statement__grid">
-            <h2>O catálogo pode ser enorme. <em>Sua escolha não precisa ser.</em></h2>
+            <ScrollTitle>O catálogo pode ser enorme. <em>Sua escolha não precisa ser.</em></ScrollTitle>
             <div className="statement__media">
               <ExhibitionFilm film={exhibitionFilms[2]} showCaption={false} className="exhibition-film--ambient" />
               <div className="statement__copy">
@@ -477,68 +485,24 @@ export default function App() {
           </div>
         </section>
 
-        <section className="featured section" id="destaques">
-          <div className="section-heading">
-            <div>
-              <p className="section-label">02 · Perfumes em destaque</p>
-              <h2>Fragrâncias reais.<br /><em>Atendimento próximo.</em></h2>
-            </div>
-            <p>Uma pequena vitrine para despertar o interesse. O catálogo completo e a disponibilidade são consultados diretamente com a PR.</p>
-          </div>
-
-          <div className="products">
-            {perfumes.map((perfume, index) => (
-              <article className={`product-card ${perfume.className}`} key={perfume.name}>
-                <div className="product-card__visual">
-                  <span className="product-card__number">0{index + 1}</span>
-                  <img src={perfume.image} alt={`${perfume.name}, da ${perfume.brand}`} loading="lazy" decoding="async" />
-                  <small>{perfume.source}</small>
-                </div>
-                <div className="product-card__copy">
-                  <p>{perfume.brand}</p>
-                  <h3>{perfume.name}</h3>
-                  <span>{perfume.family}</span>
-                  <small>{perfume.mood}</small>
-                  <a
-                    href={messageLink(`Olá! Vim pelo site da PR Perfumaria e gostaria de consultar o ${perfume.name}, da ${perfume.brand}.`)}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Consultar disponibilidade <ChevronRight size={17} />
-                  </a>
-                </div>
-              </article>
-            ))}
-          </div>
-          <p className="legal-note">Marcas e imagens pertencem aos seus respectivos titulares. A PR Perfumaria não declara estoque permanente; confirme a disponibilidade no atendimento.</p>
-        </section>
+        <FeaturedRail perfumes={perfumes} messageLink={messageLink} reducedMotion={reducedMotion} />
 
         <ScentComposition reducedMotion={reducedMotion}>
-          <WhatsAppCta message="Olá! Vim pelo site da PR Perfumaria e quero ajuda para encontrar um perfume com as notas que eu gosto.">Montar minha combinação</WhatsAppCta>
+          <a className="cta" href="#descubra">Montar minha combinação</a>
         </ScentComposition>
 
-        <section className="exhibition section" id="experiencia">
-          <div className="exhibition__heading">
-            <div className="section-heading exhibition__heading-copy">
-              <div>
-                <p className="section-label">04 · Exposição em movimento</p>
-                <h2>Perfume também se <em>assiste.</em></h2>
-              </div>
-              <p>Uma seleção de filmes em alta resolução para traduzir textura, luz e presença — sem transformar a experiência em uma loja comum.</p>
-            </div>
-          </div>
+        <FilmJourney
+          reducedMotion={reducedMotion}
+          fallback={<ExhibitionFilm film={exhibitionFilms[0]} className="exhibition-film--footer" />}
+        />
 
-          <div className="exhibition__grid">
-            <ExhibitionFilm film={exhibitionFilms[0]} className="exhibition-film--footer" />
-          </div>
+        <ScentQuiz messageLink={messageLink} />
 
-        </section>
-
-        <section className="process" id="como-funciona">
+        <section ref={processRef} className="process" id="como-funciona">
           <div className="process__inner">
             <div className="process__intro">
-              <p className="section-label">05 · Como funciona</p>
-              <h2>Da dúvida à indicação, <em>em uma conversa.</em></h2>
+              <p className="section-label">06 · Como funciona</p>
+              <ScrollTitle>Da dúvida à indicação, <em>em uma conversa.</em></ScrollTitle>
               <p>Sem cadastro, sem carrinho e sem páginas infinitas.</p>
             </div>
             <ol>
@@ -557,7 +521,7 @@ export default function App() {
           </div>
           <div className="contact__copy">
             <p className="eyebrow"><span /> Sua fragrância pode começar aqui</p>
-            <h2>Não sabe o nome do perfume? <em>Não tem problema.</em></h2>
+            <ScrollTitle>Não sabe o nome do perfume? <em>Não tem problema.</em></ScrollTitle>
             <p>Diga como quer se sentir — leve, elegante, marcante ou inesquecível — e deixe a PR ajudar na escolha.</p>
             <WhatsAppCta message={mainMessage} light>Conversar com a PR agora</WhatsAppCta>
           </div>

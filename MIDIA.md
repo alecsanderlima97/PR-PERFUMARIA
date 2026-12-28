@@ -22,3 +22,13 @@ Imagens **geradas por IA**, enviadas pelo cliente/equipe em 15/12/2026.
 ## Prévia do link (`public/og-image.jpg`)
 
 Quadro aos 7 s do vídeo `public/video/pr-intro.mp4` (mídia já existente no projeto), recortado para 1200×630.
+
+## Vídeo da seção 04 (`public/video/exhibition/entrada-loja-*`)
+
+Derivado do vídeo `atomizer-gold.mp4`, que já existia no projeto (a origem do original não está registrada). Em 28/12/2026 foi cortado de 0,5 s a 6,5 s, sem áudio, com um quadro-chave a cada 6 quadros para avançar e voltar com a rolagem. Nenhuma imagem nova foi gerada.
+
+| Arquivo | Uso | Tamanho |
+| --- | --- | --- |
+| `entrada-loja-1600.mp4` | Telas acima de 900 px | 3,4 MB |
+| `entrada-loja-960.mp4` | Celular | 1,8 MB |
+| `entrada-loja.webp` | Primeiro quadro, enquanto o vídeo carrega | 22 KB |
