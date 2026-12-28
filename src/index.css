@@ -667,6 +667,9 @@ h1 em, h2 em { display: block; color: var(--gold-light); font-weight: 500; }
 @media (prefers-reduced-motion: reduce) { .process { transition: none; } }
 
 /* ---------- Música de fundo ---------- */
+.footer__credit { margin: 18px 0 0; color: #8f897f; font-size: .72rem; line-height: 1.6; }
+.footer__credit a { color: inherit; text-underline-offset: 3px; }
+.footer__credit a:hover { color: #fff; }
 .header__inner { grid-template-columns: auto 1fr auto auto; }
 .nav a { white-space: nowrap; }
 .music { margin-right: -14px; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; transition: color .25s ease, background .25s ease; }

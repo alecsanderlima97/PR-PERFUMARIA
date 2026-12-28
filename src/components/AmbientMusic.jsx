@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 
 const STORAGE_KEY = 'pr-musica';
-const VOLUME = 0.4;
+const VOLUME = 0.5;
 const STARTERS = ['scroll', 'click', 'touchend', 'keydown'];
 
 const readOff = () => {
@@ -104,7 +104,7 @@ export default function AmbientMusic({ active }) {
 
   return (
     <>
-      <audio ref={audioRef} src="/audio/musica-ambiente.mp3" loop preload="none" />
+      <audio ref={audioRef} src="/audio/eternity.mp3" loop preload="none" />
       <button className="music" type="button" aria-pressed={playing} aria-label="Música de fundo" title={playing ? 'Desligar música' : 'Ligar música'} onClick={toggle}>
         <Icon size={19} aria-hidden="true" />
       </button>

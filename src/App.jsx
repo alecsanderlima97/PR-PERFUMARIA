@@ -543,6 +543,9 @@ export default function App() {
           <span>© 2026 PR Perfumaria</span>
           <span>Experiência digital por <a className="footer__signature" href="https://portal.orquestracs.com" target="_blank" rel="noopener">Orquestra.cs</a></span>
         </div>
+        <p className="footer__credit">
+          Música: “Eternity” (versão editada), de Kevin MacLeod, <a href="https://incompetech.com" target="_blank" rel="noopener noreferrer">incompetech.com</a>. Licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
+        </p>
       </footer>
 
       <a className="floating" href={messageLink(mainMessage)} target="_blank" rel="noreferrer" aria-label="Conversar com a PR Perfumaria pelo WhatsApp">

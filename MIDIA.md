@@ -33,6 +33,9 @@ Derivado do vídeo `atomizer-gold.mp4`, que já existia no projeto (a origem do 
 | `entrada-loja-960.mp4` | Celular | 1,8 MB |
 | `entrada-loja.webp` | Primeiro quadro, enquanto o vídeo carrega | 22 KB |
 
-## Música de fundo (`public/audio/musica-ambiente.mp3`)
+## Música de fundo (`public/audio/eternity.mp3`)
 
-Cópia comprimida (MP3 112 kbps, 1,4 MB, 1min44) de `public/assets/ambient-music.mp3`, a trilha que o site usava até outubro de 2026 e que voltou a pedido do cliente em 28/12/2026. **A autoria e a licença da faixa não estão registradas no projeto:** confirmar o direito de uso.
+"Eternity", de Kevin MacLeod. Baixada de https://incompetech.com em 28/12/2026 e escolhida pelo cliente.
+
+- Licença: Creative Commons Atribuição 4.0 (https://creativecommons.org/licenses/by/4.0/). Permite uso comercial e **exige crédito**: ele está no rodapé do site (`footer__credit`) e não pode ser removido enquanto a faixa tocar.
+- Alterações: silêncio das pontas cortado, volume reduzido e conversão para MP3 96 kbps (2,3 MB, 3min13).
