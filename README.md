@@ -35,6 +35,10 @@ Uma plataforma de e-commerce exclusiva e luxuosa voltada para a curadoria de per
    npm run dev
    ```
 
+## Publicação
+
+Cada mudança na `master` publica o site em dois lugares: na Vercel e em https://pr-perfumaria.web.app (`.github/workflows/publicar-firebase.yml`).
+
 ## 📄 Licença
 
 Este projeto é de uso exclusivo da PR Perfumaria. Desenvolvido para proporcionar a melhor experiência digital aos nossos clientes.
