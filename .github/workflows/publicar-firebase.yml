@@ -1,0 +1,56 @@
+# Publica o site em https://pr-perfumaria.web.app a cada mudança na master.
+# O segredo FIREBASE_SERVICE_ACCOUNT_PR_PERFUMARIA é criado uma única vez com
+# `npx firebase init hosting:github --project pr-perfumaria`.
+name: Publicar no Firebase
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-firebase
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - name: Enviar para o Firebase
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PR_PERFUMARIA }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::error::Falta o segredo FIREBASE_SERVICE_ACCOUNT_PR_PERFUMARIA no repositório."
+            exit 1
+          fi
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase.json"
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          (umask 077 && printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS")
+          unset FIREBASE_SERVICE_ACCOUNT
+          npx firebase deploy --only hosting --project pr-perfumaria --non-interactive
+      - name: Conferir se o site novo está no ar
+        run: |
+          for tentativa in 1 2 3 4 5 6; do
+            if curl -fsS "https://pr-perfumaria.web.app/?v=$GITHUB_SHA-$tentativa" | tr -d '\r' | cmp -s - dist/index.html; then
+              echo "Site atualizado."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::O envio terminou, mas o site no ar não é o desta versão."
+          exit 1
